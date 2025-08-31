@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    textarea {
+      resize: none;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .review {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+    .review:last-child {
+      border-bottom: none;
+    }
+    .review h4 {
+      margin: 0;
+      color: #333;
+    }
+    .review p {
+      margin: 4px 0;
+      color: #555;
+    }
+    .review span {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0f7e9;
+      color: #2e7d32;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>Customer Reviews</header>
+  <div class="container">
+    <h2>Leave a Review</h2>
+    <div class="form-group">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name">
+    </div>
+    <div class="form-group">
+      <label>Rating:</label>
+      <select id="rating">
+        <option value="Good">Good</option>
+        <option value="Very Good">Very Good</option>
+        <option value="Amazing">Amazing</option>
+        <option value="Superb">Superb</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Review:</label>
+      <textarea id="review" rows="3" placeholder="Write your review here..."></textarea>
+    </div>
+    <button onclick="submitReview()">Submit</button>
+
+    <h2 style="margin-top:30px;">All Reviews</h2>
+    <div id="reviews"></div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script>
+    // TODO: Replace with your Firebase config
+    const firebaseConfig = {
+    apiKey: "AIzaSyB9l1ieJ0XcSMbQ5M2fhPKY_lu2JS7AgN0",
+    authDomain: "review-app-25320.firebaseapp.com",
+    projectId: "review-app-25320",
+    storageBucket: "review-app-25320.firebasestorage.app",
+    messagingSenderId: "186786622860",
+    appId: "1:186786622860:web:efc65d4ad14e180b9efaa9"
+  };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function submitReview() {
+      const name = document.getElementById('name').value.trim();
+      const rating = document.getElementById('rating').value;
+      const review = document.getElementById('review').value.trim();
+
+      if(name && rating && review){
+        db.ref('reviews').push({
+          name: name,
+          rating: rating,
+          review: review,
+          timestamp: Date.now()
+        });
+        document.getElementById('name').value = '';
+        document.getElementById('rating').value = 'Good';
+        document.getElementById('review').value = '';
+      } else {
+        alert("Please fill all fields.");
+      }
+    }
+
+    db.ref('reviews').on('child_added', snapshot => {
+      const data = snapshot.val();
+      const reviewsDiv = document.getElementById('reviews');
+      const div = document.createElement('div');
+      div.className = 'review';
+      div.innerHTML = `<h4>${data.name}</h4>
+                       <span>${data.rating}</span>
+                       <p>${data.review}</p>`;
+      reviewsDiv.prepend(div);
+    });
+  </script>
+</body>
+</html>
